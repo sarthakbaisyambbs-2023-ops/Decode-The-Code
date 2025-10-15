@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Treasure Hunt - Code Decoder</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Animated background */
+    body::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background-image: 
+        radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 1px, transparent 1px),
+        radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 1px, transparent 1px);
+      background-size: 50px 50px;
+      animation: drift 20s linear infinite;
+    }
+    
+    @keyframes drift {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(50px, 50px); }
+    }
+    
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 30px;
+      padding: 50px 40px;
+      box-shadow: 
+        0 30px 80px rgba(0,0,0,0.3),
+        inset 0 1px 0 rgba(255,255,255,0.4);
+      animation: slideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px) scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    
+    .header h1 {
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+      animation: glow 3s ease-in-out infinite;
+    }
+    
+    @keyframes glow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.2); }
+    }
+    
+    .header p {
+      color: #666;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+    
+    .decoder-box {
+      background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1));
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      border: 2px solid rgba(102,126,234,0.2);
+    }
+    
+    label {
+      display: block;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-family: 'Courier New', monospace;
+      border: 3px solid rgba(102,126,234,0.3);
+      border-radius: 15px;
+      background: white;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    
+    input[type="text"]:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+      transform: translateY(-2px);
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 10px 30px rgba(102,126,234,0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:hover::before {
+      width: 400px;
+      height: 400px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(102,126,234,0.5);
+    }
+    
+    .btn:active {
+      transform: translateY(-1px);
+    }
+    
+    .btn span {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .result {
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 20px;
+      font-size: 16px;
+      line-height: 1.8;
+      animation: fadeIn 0.5s ease;
+      display: none;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    .result.show {
+      display: block;
+    }
+    
+    .result.success {
+      background: linear-gradient(135deg, rgba(72,219,133,0.15), rgba(46,213,115,0.15));
+      border: 2px solid rgba(72,219,133,0.4);
+      color: #27ae60;
+    }
+    
+    .result.error {
+      background: linear-gradient(135deg, rgba(255,107,107,0.15), rgba(239,71,111,0.15));
+      border: 2px solid rgba(255,107,107,0.4);
+      color: #c0392b;
+    }
+    
+    .result-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+      display: block;
+      animation: bounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .result-title {
+      font-weight: 700;
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    
+    .result-message {
+      font-weight: 400;
+    }
+    
+    .hint {
+      text-align: center;
+      margin-top: 25px;
+      padding: 15px;
+      background: rgba(102,126,234,0.05);
+      border-radius: 12px;
+      color: #666;
+      font-size: 14px;
+    }
+    
+    .hint strong {
+      color: #667eea;
+    }
+    
+    @media (max-width: 640px) {
+      .container {
+        padding: 40px 25px;
+      }
+      
+      .header h1 {
+        font-size: 26px;
+      }
+      
+      .header p {
+        font-size: 14px;
+      }
+      
+      input[type="text"] {
+        font-size: 16px;
+        padding: 14px 16px;
+      }
+      
+      .btn {
+        font-size: 16px;
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔐 Code Decoder</h1>
+      <p>Enter the secret code you discovered to reveal your next clue in the treasure hunt!</p>
+    </div>
+    
+    <div class="decoder-box">
+      <div class="input-wrapper">
+        <label for="codeInput">🔑 Enter Secret Code:</label>
+        <input 
+          type="text" 
+          id="codeInput" 
+          placeholder="TYPE CODE HERE"
+          autocomplete="off"
+        >
+      </div>
+      
+      <button class="btn" onclick="decodeSecret()">
+        <span>🚀 DECODE</span>
+      </button>
+    </div>
+    
+    <div id="result" class="result"></div>
+    
+    <div class="hint">
+      <strong>💡 Hint:</strong> Codes are case-insensitive and may contain letters and numbers
+    </div>
+  </div>
+
+  <script>
+    // Pre-defined code mappings
+    const secretCodes = {
+      'HEART2024': {
+        success: true,
+        message: 'Your next destination is at the <strong>Old Library</strong>. Look for the book with a red bookmark on the third shelf from the top!'
+      },
+      'FOLLOWHEART': {
+        success: true,
+        message: 'Head to the <strong>Garden Fountain</strong>. Count 7 steps north from the center, then look under the blue stone.'
+      },
+      'TREASURE99': {
+        success: true,
+        message: 'The treasure awaits in the <strong>Music Room</strong>! Check inside the piano bench for your next clue.'
+      },
+      'COMPASS123': {
+        success: true,
+        message: 'Navigate to the <strong>Kitchen Pantry</strong>. Your clue is hidden behind the jar of cookies on the second shelf.'
+      },
+      'GOLDKEY': {
+        success: true,
+        message: 'Proceed to the <strong>Backyard Oak Tree</strong>. Look for a small box buried 2 feet east of the trunk.'
+      },
+      'MYSTERYBOX': {
+        success: true,
+        message: 'Your journey leads to the <strong>Attic Storage</strong>. Find the old suitcase with the purple ribbon.'
+      },
+      'FINAL2000': {
+        success: true,
+        message: '🎉 <strong>CONGRATULATIONS!</strong> 🎉<br><br>You\'ve reached the final destination! The treasure is located in the <strong>Master Bedroom Closet</strong>, inside the hatbox on the top shelf. Well done, treasure hunter!'
+      }
+    };
+
+    function decodeSecret() {
+      const input = document.getElementById('codeInput');
+      const resultDiv = document.getElementById('result');
+      const code = input.value.trim().toUpperCase();
+      
+      // Clear previous result
+      resultDiv.className = 'result';
+      resultDiv.innerHTML = '';
+      
+      if (!code) {
+        showResult('error', 'Please enter a code!', '⚠️');
+        return;
+      }
+      
+      // Check if code exists
+      if (secretCodes[code]) {
+        const data = secretCodes[code];
+        showResult('success', data.message, '✨');
+      } else {
+        showResult('error', 'Invalid code! Try again or check your clues for the correct code.', '❌');
+      }
+      
+      // Clear input
+      input.value = '';
+    }
+    
+    function showResult(type, message, icon) {
+      const resultDiv = document.getElementById('result');
+      const title = type === 'success' ? 'Code Accepted!' : 'Code Rejected!';
+      
+      resultDiv.className = `result ${type} show`;
+      resultDiv.innerHTML = `
+        <span class="result-icon">${icon}</span>
+        <div class="result-title">${title}</div>
+        <div class="result-message">${message}</div>
+      `;
+    }
+    
+    // Allow Enter key to submit
+    document.getElementById('codeInput').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        decodeSecret();
+      }
+    });
+  </script>
+</body>
+</html>
